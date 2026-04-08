@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JFrame Basics — Your First Java Window</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* ══════════════════════════════════
+     TOKENS — DARK (default)
+  ══════════════════════════════════ */
+  :root {
+    --bg:          #0c0a0e;
+    --surface:     #14101a;
+    --surface2:    #1c1525;
+    --border:      #2a1f35;
+    --accent:      #ff3cac;
+    --accent2:     #ff79c6;
+    --accent-glow: #ff3cac33;
+    --accent-dim:  #ff3cac14;
+    --green:       #4ade80;
+    --green-dim:   #4ade8018;
+    --yellow:      #fbbf24;
+    --yellow-dim:  #fbbf2418;
+    --blue:        #60a5fa;
+    --blue-dim:    #60a5fa14;
+    --text:        #f0e8f8;
+    --muted:       #7a6a8a;
+    --code-bg:     #080610;
+    --p-col:       #b0a0c0;
+    --strong-col:  #e8d8f8;
+    --console-bg:  #060410;
+  }
+
+  /* ══════════════════════════════════
+     LIGHT MODE OVERRIDES
+  ══════════════════════════════════ */
+  html.light {
+    --bg:          #faf7ff;
+    --surface:     #f0ebfa;
+    --surface2:    #e8e0f5;
+    --border:      #d4c8ea;
+    --accent:      #d6008c;
+    --accent2:     #c0006e;
+    --accent-glow: #d6008c22;
+    --accent-dim:  #d6008c0e;
+    --green:       #16a34a;
+    --green-dim:   #16a34a12;
+    --yellow:      #b45309;
+    --yellow-dim:  #b4530912;
+    --blue:        #2563eb;
+    --blue-dim:    #2563eb10;
+    --text:        #1a0f2e;
+    --muted:       #7a6a8a;
+    --code-bg:     #ede8f8;
+    --p-col:       #4a3860;
+    --strong-col:  #1a0f2e;
+    --console-bg:  #e4ddf5;
+  }
+  html.light .kw  { color: #d6008c; }
+  html.light .ty  { color: #0369a1; }
+  html.light .fn  { color: #15803d; }
+  html.light .str { color: #854d0e; }
+  html.light .nm  { color: #7c3aed; }
+  html.light .cm  { color: #9080a8; }
+  html.light pre  { color: #2d1b50; }
+  html.light .console-body { color: var(--accent2); }
+  html.light header::before { opacity: 0.15; }
+  html.light .header-glow {
+    background: radial-gradient(ellipse 60% 70% at 50% 50%, #d6008c18 0%, transparent 70%);
+  }
+  html.light .scanline {
+    background: linear-gradient(90deg, transparent, #d6008c33, transparent);
+  }
+  html.light footer { color: #c0b0d8; }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 16.5px;
+    line-height: 1.85;
+    transition: background .3s, color .3s;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform-origin: left; transform: scaleX(0);
+    z-index: 999; transition: transform .1s;
+  }
+
+  /* ── LIGHT MODE TOGGLE ── */
+  .theme-toggle {
+    position: fixed; top: 18px; right: 22px; z-index: 998;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); border-radius: 100px;
+    padding: 7px 16px; cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+    transition: all .2s;
+  }
+  .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .theme-toggle .toggle-icon { font-size: 14px; }
+
+  /* ── HEADER ── */
+  header {
+    padding: 90px 28px 72px; text-align: center;
+    position: relative; overflow: hidden;
+    min-height: 360px; display: flex;
+    align-items: center; justify-content: center;
+  }
+  header::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+  header::before {
+    content: ''; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 44px 44px; opacity: .4;
+    animation: gridPulse 4s ease-in-out infinite;
+  }
+  @keyframes gridPulse { 0%,100%{opacity:.25} 50%{opacity:.5} }
+
+  .header-glow {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 70% at 50% 50%, #ff3cac20 0%, transparent 70%);
+    animation: glowBreath 3s ease-in-out infinite; pointer-events: none;
+  }
+  @keyframes glowBreath { 0%,100%{opacity:.7;transform:scale(1)} 50%{opacity:1;transform:scale(1.08)} }
+
+  .scanline {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, #ff3cac55, transparent);
+    animation: scanSweep 3.5s linear infinite; pointer-events: none;
+  }
+  @keyframes scanSweep { from{top:-2px} to{top:100%} }
+
+  .header-inner { position: relative; z-index: 1; text-align: center; }
+  .header-inner > * {
+    opacity: 0; transform: translateY(18px);
+    animation: fadeUp .6s ease forwards;
+  }
+  .header-inner > *:nth-child(1){animation-delay:.1s}
+  .header-inner > *:nth-child(2){animation-delay:.25s}
+  .header-inner > *:nth-child(3){animation-delay:.4s}
+  .header-inner > *:nth-child(4){animation-delay:.55s}
+  @keyframes fadeUp { to{opacity:1;transform:translateY(0)} }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 100px; padding: 5px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    letter-spacing: .1em; text-transform: uppercase; margin-bottom: 28px;
+  }
+  .pill span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 8px var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(36px,5.5vw,66px); line-height: 1.0;
+    letter-spacing: -.03em; color: var(--text);
+    max-width: 720px; margin: 0 auto 20px;
+  }
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, #ff79c6, #ff3cac);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .sub { color: var(--muted); font-size: 16px; max-width: 500px; margin: 0 auto; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 820px; margin: 0 auto; padding: 0 28px; }
+
+  /* ── SECTION ── */
+  .section { padding: 80px 0; position: relative; }
+  .section + .section::before {
+    content: ''; position: absolute; top: 0; left: 28px; right: 28px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+  .section-eye {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-eye::before {
+    content: ''; width: 24px; height: 1px; background: var(--accent); opacity: .5;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: clamp(24px,3.2vw,36px); color: var(--text);
+    line-height: 1.15; margin-bottom: 20px; letter-spacing: -.02em;
+  }
+  h3 {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 20px; color: var(--text); margin: 40px 0 14px;
+  }
+  p { color: var(--p-col); margin-bottom: 18px; max-width: 700px; }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--strong-col); font-weight: 500; }
+  code {
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    color: var(--accent2); background: var(--surface2);
+    padding: 1px 6px; border-radius: 4px;
+  }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    margin: 32px 0; border-radius: 10px;
+    border: 1px solid var(--border); overflow: hidden;
+    box-shadow: 0 4px 32px #00000022;
+  }
+  .code-top {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface2); padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .code-filename {
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+    color: var(--muted); display: flex; align-items: center; gap: 8px;
+  }
+  .code-filename::before {
+    content: ''; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 6px var(--accent);
+  }
+  .copy-btn {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); background: none; border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 4px; cursor: pointer; transition: all .2s;
+  }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .copy-btn.copied { color: var(--green); border-color: var(--green); }
+  pre {
+    background: var(--code-bg); padding: 24px 22px;
+    overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px; line-height: 1.8;
+    color: #c8b8d8; tab-size: 4; white-space: pre;
+    transition: background .3s, color .3s;
+  }
+  .kw  { color: #ff79c6; }
+  .ty  { color: #8be9fd; }
+  .fn  { color: #50fa7b; }
+  .str { color: #f1fa8c; }
+  .nm  { color: #bd93f9; }
+  .cm  { color: #5a4a6a; font-style: italic; }
+
+  /* ── CONSOLE OUTPUT ── */
+  .console-block {
+    margin: 28px 0; border-radius: 10px;
+    border: 1px solid #3a1f35; overflow: hidden;
+  }
+  .console-top {
+    background: var(--surface2); padding: 9px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--muted); display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .console-top::before { content: '▶'; color: var(--accent); font-size: 9px; }
+  .console-body {
+    background: var(--console-bg); padding: 18px 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; color: var(--accent2); line-height: 1.7;
+    white-space: pre; overflow-x: auto;
+    transition: background .3s;
+  }
+
+  /* ── CALLOUT BOXES ── */
+  .callout {
+    border-radius: 8px; padding: 18px 22px;
+    margin: 28px 0; font-size: 15px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .callout .icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .callout p { margin: 0; font-size: 14.5px; max-width: none; }
+  .callout.tip  { background: var(--accent-dim); border: 1px solid var(--accent-glow); }
+  .callout.tip p { color: var(--p-col); }
+  .callout.note { background: var(--blue-dim); border: 1px solid #60a5fa28; }
+  .callout.note p { color: var(--p-col); }
+  .callout.warn { background: var(--yellow-dim); border: 1px solid #fbbf2428; }
+  .callout.warn p { color: var(--p-col); }
+  .callout.good { background: var(--green-dim); border: 1px solid #4ade8028; }
+  .callout.good p { color: var(--p-col); }
+
+  /* ── WINDOW MOCK (simulated JFrame) ── */
+  .window-mock {
+    border-radius: 10px; overflow: hidden;
+    border: 1px solid #3a3040; margin: 32px 0;
+    box-shadow: 0 8px 40px #00000040;
+    max-width: 440px;
+  }
+  .window-titlebar {
+    background: #2a2035; padding: 10px 14px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  html.light .window-titlebar { background: #ddd8f0; }
+  .win-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .win-dot.r { background: #ff5f56; }
+  .win-dot.y { background: #ffbd2e; }
+  .win-dot.g { background: #27c93f; }
+  .win-title {
+    font-family: 'DM Sans', sans-serif; font-size: 12px;
+    color: var(--muted); margin-left: 6px; font-weight: 400;
+  }
+  .window-body {
+    background: #f2f0f8; padding: 26px 22px;
+    display: flex; flex-direction: column; gap: 10px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .win-label-text { font-size: 13px; color: #333; }
+  .win-btn-row { display: flex; gap: 8px; margin-top: 4px; }
+  .win-btn {
+    background: #e0dce8; border: 1px solid #bbb;
+    border-radius: 3px; padding: 5px 20px;
+    font-family: 'DM Sans', sans-serif; font-size: 12px; color: #333;
+  }
+  .win-btn.primary { background: #d6008c; border-color: #b0006e; color: #fff; }
+  .win-field-row { display: flex; align-items: center; gap: 10px; }
+  .win-field-lbl { font-size: 12px; color: #555; width: 90px; flex-shrink: 0; }
+  .win-field {
+    flex: 1; height: 24px; border: 1px solid #ccc; background: #fff;
+    border-radius: 3px; padding: 0 8px;
+    font-size: 11px; color: #888; font-family: 'DM Sans', sans-serif;
+    display: flex; align-items: center;
+  }
+
+  /* ── BREAKDOWN TABLE ── */
+  .breakdown {
+    border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; margin: 28px 0;
+  }
+  .breakdown-row {
+    display: grid; grid-template-columns: 220px 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-code {
+    padding: 13px 18px; background: var(--surface2);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: var(--accent2); border-right: 1px solid var(--border);
+    display: flex; align-items: center; word-break: break-all;
+  }
+  .breakdown-desc {
+    padding: 13px 18px; background: var(--surface);
+    font-size: 14px; color: var(--muted); display: flex; align-items: center;
+  }
+
+  /* ── STEP FLOW ── */
+  .flow { display: flex; flex-direction: column; position: relative; margin: 28px 0; }
+  .flow::before {
+    content: ''; position: absolute;
+    left: 18px; top: 36px; bottom: 36px;
+    width: 1px; background: linear-gradient(180deg, var(--accent), transparent);
+  }
+  .flow-item { display: grid; grid-template-columns: 38px 1fr; gap: 16px; padding: 10px 0; }
+  .flow-dot {
+    width: 38px; height: 38px; background: var(--surface);
+    border: 2px solid var(--accent); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: .85rem;
+    color: var(--accent); flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .flow-dot.end { background: var(--accent); color: #fff; }
+  .flow-content { padding-top: 6px; }
+  .flow-title { font-weight: 500; color: var(--strong-col); font-size: .95rem; margin-bottom: .1rem; }
+  .flow-sub { font-size: .85rem; color: var(--muted); }
+
+  /* ── CONCEPT CARDS ── */
+  .concept-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 28px 0; }
+  @media (max-width: 600px) { .concept-grid { grid-template-columns: 1fr; } }
+  .concept-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px 22px; position: relative; overflow: hidden;
+    transition: border-color .2s;
+  }
+  .concept-card:hover { border-color: var(--accent-glow); }
+  .concept-card::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--accent);
+  }
+  .concept-card .cc-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--accent); letter-spacing: .12em; text-transform: uppercase;
+    margin-bottom: 8px; opacity: .7;
+  }
+  .concept-card .cc-title {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 15px; color: var(--text); margin-bottom: 6px;
+  }
+  .concept-card .cc-desc { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; margin: 16px 0; display: flex; flex-direction: column; gap: 8px; }
+  .checklist li { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; color: var(--p-col); }
+  .checklist li::before { content: '✓'; color: var(--green); font-weight: 600; flex-shrink: 0; margin-top: 2px; }
+
+  /* ── ACTIVITY BOX ── */
+  .activity-wrap {
+    background: linear-gradient(135deg, var(--surface), var(--surface2));
+    border: 1px solid #3a2045; border-radius: 14px;
+    padding: 36px 38px; margin: 52px 0 0; position: relative; overflow: hidden;
+  }
+  .activity-wrap::before {
+    content: ''; position: absolute; top: -50px; right: -50px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, #ff3cac0d, transparent 70%);
+    pointer-events: none;
+  }
+  .activity-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: #fff;
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 4px; margin-bottom: 16px;
+  }
+  .activity-wrap h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 21px; color: var(--text); margin: 0 0 12px; }
+  .activity-wrap > p { color: var(--muted); font-size: 15px; }
+  .scenario {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 20px 24px; margin: 20px 0;
+  }
+  .scenario p { color: var(--p-col); font-size: 15px; margin-bottom: 10px; }
+  .scenario p:last-child { margin-bottom: 0; }
+
+  /* ── REVEAL BUTTON ── */
+  .reveal-wrap { text-align: center; margin-top: 22px; }
+  .reveal-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: transparent; border: 1px solid var(--accent);
+    color: var(--accent); font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 14px; letter-spacing: .04em;
+    padding: 12px 26px; border-radius: 8px; cursor: pointer; transition: all .25s;
+  }
+  .reveal-btn:hover { background: var(--accent-dim); box-shadow: 0 0 24px var(--accent-glow); }
+  .reveal-content { display: none; margin-top: 20px; }
+  .reveal-content.open { display: block; }
+
+  /* ── DIVIDER ── */
+  .divider-tag {
+    display: flex; align-items: center; gap: 16px; margin: 60px 0 40px;
+  }
+  .divider-tag::before, .divider-tag::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .divider-tag span {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: .15em; text-transform: uppercase; color: var(--muted); white-space: nowrap;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 60px 28px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--border); letter-spacing: .12em; text-transform: uppercase;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── SCROLL FADE ── */
+  .fade-in { opacity: 0; transform: translateY(20px); transition: opacity .5s ease, transform .5s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 600px) {
+    .breakdown-row { grid-template-columns: 1fr; }
+    .breakdown-code { border-right: none; border-bottom: 1px solid var(--border); }
+    .activity-wrap { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Light / Dark toggle -->
+<button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+  <span class="toggle-icon" id="toggleIcon">☀️</span>
+  <span id="toggleLabel">Light mode</span>
+</button>
+
+<!-- ════════════════════════ HEADER ════════════════════════ -->
+<header>
+  <div class="header-glow"></div>
+  <div class="scanline"></div>
+  <div class="header-inner">
+    <div class="pill"><span></span> Java · Swing · Complete Beginner</div>
+    <h1>Your First<br/><em>Java Window</em><br/>with JFrame</h1>
+    <p class="sub">From "what even is a JFrame?" to a window with buttons, labels, layouts, and click events — step by step, no experience needed.</p>
+  </div>
+</header>
+
+
+<!-- ════════════════════════════════════════════════
+     SECTION 1 — WHAT IS JFRAME?
+════════════════════════════════════════════════ -->
+<div class="container">
+<div class="section fade-in">
+  <div class="section-eye">Section 01</div>
+  <h2>So… what even is a JFrame?</h2>
+
+  <p>Think of every app you've ever used — a calculator, a chat program, a login screen. They all have one thing in common: a <strong>window</strong>. In Java, that window is called a <strong>JFrame</strong>.</p>
+
+  <p>JFrame comes from a Java library called <strong>Swing</strong>. Swing is the part of Java that knows how to draw windows, buttons, text boxes, and all the other things you see on screen. You don't have to install anything extra — it's already built into Java.</p>
+
+  <div class="callout note">
+    <div class="icon">📦</div>
+    <p><strong>The J in JFrame stands for Java.</strong> Most things in Swing start with J — JButton, JLabel, JTextField. Once you know the pattern, it's easy to guess what things are called.</p>
+  </div>
+
+  <h3>What can a JFrame do?</h3>
+  <p>A lot. Here's everything we're going to cover in this tutorial:</p>
+
+  <div class="concept-grid">
+    <div class="concept-card">
+      <div class="cc-num">Concept 01</div>
+      <div class="cc-title">Create a window</div>
+      <div class="cc-desc">Make a blank window appear on screen with a title bar.</div>
+    </div>
+    <div class="concept-card">
+      <div class="cc-num">Concept 02</div>
+      <div class="cc-title">Set size &amp; behaviour</div>
+      <div class="cc-desc">Control how big it is, where it appears, and what happens when you close it.</div>
+    </div>
+    <div class="concept-card">
+      <div class="cc-num">Concept 03</div>
+      <div class="cc-title">Add components</div>
+      <div class="cc-desc">Put labels, buttons, and text fields inside the window.</div>
+    </div>
+    <div class="concept-card">
+      <div class="cc-num">Concept 04</div>
+      <div class="cc-title">Arrange with layouts</div>
+      <div class="cc-desc">Control where each component sits — side by side, in a grid, or in regions.</div>
+    </div>
+    <div class="concept-card">
+      <div class="cc-num">Concept 05</div>
+      <div class="cc-title">Listen for clicks</div>
+      <div class="cc-desc">Make something happen when the user presses a button.</div>
+    </div>
+    <div class="concept-card">
+      <div class="cc-num">Concept 06</div>
+      <div class="cc-title">Style it up</div>
+      <div class="cc-desc">Change colours, fonts, and sizes to make it look the way you want.</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     SECTION 2 — YOUR FIRST WINDOW
+════════════════════════════════════════════════ -->
+<div class="section fade-in">
+  <div class="section-eye">Section 02</div>
+  <h2>Your very first window — hello JFrame</h2>
+
+  <p>Let's start with the simplest possible thing: making a window appear. Four lines of code. That's it.</p>
+
+  <div class="code-block">
+    <div class="code-top">
+      <div class="code-filename">MyWindow.java</div>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+<pre><span class="kw">import</span> javax.swing.<span class="ty">JFrame</span>;
+
+<span class="kw">public class</span> <span class="ty">MyWindow</span> {
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+
+        <span class="cm">// 1. Create the frame (the window itself)</span>
+        <span class="ty">JFrame</span> frame = <span class="kw">new</span> <span class="ty">JFrame</span>(<span class="str">"My First Window"</span>);
+
+        <span class="cm">// 2. Set the size — width x height, in pixels</span>
+        frame.<span class="fn">setSize</span>(<span class="nm">400</span>, <span class="nm">300</span>);
+
+        <span class="cm">// 3. Close the app when the user clicks the X button</span>
+        frame.<span class="fn">setDefaultCloseOperation</span>(<span class="ty">JFrame</span>.EXIT_ON_CLOSE);
+
+        <span class="cm">// 4. Make it visible — without this, nothing shows up!</span>
+        frame.<span class="fn">setVisible</span>(<span class="kw">true</span>);
+    }
+}</pre>
+  </div>
+
+  <p>Run that and you'll see this appear on your screen:</p>
+
+  <!-- Window mock-up -->
+  <div class="window-mock">
+    <div class="window-titlebar">
+      <div class="win-dot r"></div>
+      <div class="win-dot y"></div>
+      <div class="win-dot g"></div>
+      <div class="win-title">My First Window</div>
+    </div>
+    <div class="window-body" style="height: 120px; background: #f2f0f8;">
+      <p style="color:#aaa; font-size: 12px; font-family: 'DM Sans', sans-serif; margin: 0;">A blank window — 400 × 300 pixels.</p>
+    </div>
+  </div>
+
+  <p>A blank window. Exciting! Let's break down what each line actually means:</p>
+
+  <div class="breakdown">
+    <div class="breakdown-row">
+      <div class="breakdown-code">import javax.swing.JFrame</div>
+      <div class="breakdown-desc">Tells Java you want to use JFrame. Without this, Java doesn't know what a JFrame is.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">new JFrame("My First Window")</div>
+      <div class="breakdown-desc">Creates the window. The text in quotes becomes the title in the title bar.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">setSize(400, 300)</div>
+      <div class="breakdown-desc">Sets width to 400 pixels and height to 300 pixels. You can change these to any numbers.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">EXIT_ON_CLOSE</div>
+      <div class="breakdown-desc">Makes clicking the ✕ actually close and exit the program. Without this, the window closes but Java keeps running in the background.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">setVisible(true)</div>
+      <div class="breakdown-desc">This line is what actually makes the window appear. It must be the <em>last</em> thing you call.</div>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="icon">⚠️</div>
+    <p><strong>setVisible(true) must go last.</strong> Add all your components, set your size, configure everything — and only then call setVisible. If you call it too early, some things won't appear properly.</p>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     SECTION 3 — CENTRE THE WINDOW
+════════════════════════════════════════════════ -->
+<div class="section fade-in">
+  <div class="section-eye">Section 03</div>
+  <h2>Centring the window on screen</h2>
+
+  <p>By default, your window appears in the top-left corner of the screen. One line fixes that:</p>
+
+  <div class="code-block">
+    <div class="code-top">
+      <div class="code-filename">MyWindow.java — add this before setVisible</div>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+<pre><span class="cm">// After setSize, before setVisible:</span>
+frame.<span class="fn">setLocationRelativeTo</span>(<span class="kw">null</span>);  <span class="cm">// null = centre of screen</span></pre>
+  </div>
+
+  <p>Passing <code>null</code> tells Java "centre this window on the screen." If you passed in another window instead of null, it would centre relative to that window — but null is what you'll use most of the time.</p>
+
+  <div class="callout tip">
+    <div class="icon">💡</div>
+    <p>Most professional Java apps always include this line. It looks much cleaner than a window that pops up in the corner.</p>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     SECTION 4 — ADDING COMPONENTS
+════════════════════════════════════════════════ -->
+<div class="section fade-in">
+  <div class="section-eye">Section 04</div>
+  <h2>Adding stuff — labels, buttons, text fields</h2>
+
+  <p>A blank window isn't very useful. Let's put things inside it. In Swing, everything you put inside a window is called a <strong>component</strong>. Here are the three you'll use most:</p>
+
+  <div class="concept-grid">
+    <div class="concept-card">
+      <div class="cc-num">Component 01</div>
+      <div class="cc-title">JLabel</div>
+      <div class="cc-desc">Displays text (or an image). The user can read it but can't click or type in it.</div>
+    </div>
+    <div class="concept-card">
+      <div class="cc-num">Component 02</div>
+      <div class="cc-title">JButton</div>
+      <div class="cc-desc">A clickable button. You attach an action to it that runs when pressed.</div>
+    </div>
+    <div class="concept-card">
+      <div class="cc-num">Component 03</div>
+      <div class="cc-title">JTextField</div>
+      <div class="cc-desc">A box where the user can type text. You can read what they typed with getText().</div>
+    </div>
+    <div class="concept-card">
+      <div class="cc-num">Component 04</div>
+      <div class="cc-title">JPasswordField</div>
+      <div class="cc-desc">Like a JTextField but hides the characters with dots — perfect for passwords.</div>
+    </div>
+  </div>
+
+  <h3>Adding components the right way</h3>
+  <p>You don't add things directly to the frame. You add them to the frame's <strong>content pane</strong>. The content pane is the white area inside the window. Here's how:</p>
+
+  <div class="code-block">
+    <div class="code-top">
+      <div class="code-filename">MyWindow.java — with components</div>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+<pre><span class="kw">import</span> javax.swing.*;
+<span class="kw">import</span> java.awt.*;
+
+<span class="kw">public class</span> <span class="ty">MyWindow</span> {
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+
+        <span class="ty">JFrame</span> frame = <span class="kw">new</span> <span class="ty">JFrame</span>(<span class="str">"My Window"</span>);
+        frame.<span class="fn">setSize</span>(<span class="nm">400</span>, <span class="nm">300</span>);
+        frame.<span class="fn">setDefaultCloseOperation</span>(<span class="ty">JFrame</span>.EXIT_ON_CLOSE);
+        frame.<span class="fn">setLocationRelativeTo</span>(<span class="kw">null</span>);
+
+        <span class="cm">// Get the content pane — this is what we add things to</span>
+        <span class="ty">Container</span> pane = frame.<span class="fn">getContentPane</span>();
+
+        <span class="cm">// Use FlowLayout — components go left to right like words in a sentence</span>
+        pane.<span class="fn">setLayout</span>(<span class="kw">new</span> <span class="ty">FlowLayout</span>());
+
+        <span class="cm">// Create a label with some text</span>
+        <span class="ty">JLabel</span> label = <span class="kw">new</span> <span class="ty">JLabel</span>(<span class="str">"Enter your name:"</span>);
+
+        <span class="cm">// Create a text field — 15 columns wide</span>
+        <span class="ty">JTextField</span> nameField = <span class="kw">new</span> <span class="ty">JTextField</span>(<span class="nm">15</span>);
+
+        <span class="cm">// Create a button</span>
+        <span class="ty">JButton</span> btn = <span class="kw">new</span> <span class="ty">JButton</span>(<span class="str">"Say Hello"</span>);
+
+        <span class="cm">// Add everything to the pane</span>
+        pane.<span class="fn">add</span>(label);
+        pane.<span class="fn">add</span>(nameField);
+        pane.<span class="fn">add</span>(btn);
+
+        frame.<span class="fn">setVisible</span>(<span class="kw">true</span>);
+    }
+}</pre>
+  </div>
+
+  <!-- Window mock with components -->
+  <div class="window-mock">
+    <div class="window-titlebar">
+      <div class="win-dot r"></div>
+      <div class="win-dot y"></div>
+      <div class="win-dot g"></div>
+      <div class="win-title">My Window</div>
+    </div>
+    <div class="window-body" style="flex-direction: row; flex-wrap: wrap; gap: 10px; align-items: center; padding: 22px 18px;">
+      <span class="win-label-text">Enter your name:</span>
+      <div class="win-field" style="width: 140px;">_</div>
+      <div class="win-btn">Say Hello</div>
+    </div>
+  </div>
+
+  <div class="callout note">
+    <div class="icon">📌</div>
+    <p><strong>import javax.swing.*</strong> — the <code>*</code> means "import everything from this package." This saves you writing a separate import line for JFrame, JLabel, JButton, JTextField and all the rest.</p>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     SECTION 5 — LAYOUTS
+════════════════════════════════════════════════ -->
+<div class="section fade-in">
+  <div class="section-eye">Section 05</div>
+  <h2>Layouts — controlling where things go</h2>
+
+  <p>Java uses <strong>layout managers</strong> to decide where components sit inside the window. You don't manually drag things around — you choose a layout and it handles the positioning for you.</p>
+
+  <p>There are three main ones you need to know:</p>
+
+  <h3>1. FlowLayout — the simplest</h3>
+  <p>Components go in from left to right, like words in a sentence. When a row is full, it wraps to the next row. Great for buttons or simple forms.</p>
+
+  <div class="code-block">
+    <div class="code-top">
+      <div class="code-filename">Using FlowLayout</div>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+<pre>pane.<span class="fn">setLayout</span>(<span class="kw">new</span> <span class="ty">FlowLayout</span>());          <span class="cm">// default — centres each row</span>
+pane.<span class="fn">setLayout</span>(<span class="kw">new</span> <span class="ty">FlowLayout</span>(<span class="ty">FlowLayout</span>.LEFT));  <span class="cm">// align to the left</span></pre>
+  </div>
+
+  <h3>2. BorderLayout — north, south, east, west, centre</h3>
+  <p>Divides the window into five regions. You say exactly which region each component goes in. This is the default layout if you don't set one.</p>
+
+  <div class="code-block">
+    <div class="code-top">
+      <div class="code-filename">Using BorderLayout</div>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+<pre>pane.<span class="fn">setLayout</span>(<span class="kw">new</span> <span class="ty">BorderLayout</span>());
+
+<span class="cm">// Place a label at the top</span>
+pane.<span class="fn">add</span>(label, <span class="ty">BorderLayout</span>.NORTH);
+
+<span class="cm">// Place a text field in the middle</span>
+pane.<span class="fn">add</span>(nameField, <span class="ty">BorderLayout</span>.CENTER);
+
+<span class="cm">// Place a button at the bottom</span>
+pane.<span class="fn">add</span>(btn, <span class="ty">BorderLayout</span>.SOUTH);</pre>
+  </div>
+
+  <!-- BorderLayout visual -->
+  <div class="breakdown" style="margin: 24px 0;">
+    <div class="breakdown-row" style="grid-template-columns: 1fr;">
+      <div class="breakdown-code" style="justify-content: center; color: var(--accent); letter-spacing: .08em;">NORTH</div>
+    </div>
+    <div class="breakdown-row" style="grid-template-columns: 80px 1fr 80px;">
+      <div class="breakdown-code" style="justify-content: center;">WEST</div>
+      <div class="breakdown-code" style="justify-content: center; color: var(--green);">CENTER</div>
+      <div class="breakdown-code" style="justify-content: center; border-right: none;">EAST</div>
+    </div>
+    <div class="breakdown-row" style="grid-template-columns: 1fr; border-bottom: none;">
+      <div class="breakdown-code" style="justify-content: center; color: var(--accent);">SOUTH</div>
+    </div>
+  </div>
+
+  <h3>3. GridLayout — a table of cells</h3>
+  <p>Divides the window into equal-sized rows and columns. Every cell is the same size. Useful for calculators, login forms, or anything that needs a clean grid.</p>
+
+  <div class="code-block">
+    <div class="code-top">
+      <div class="code-filename">Using GridLayout</div>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+<pre><span class="cm">// 3 rows, 2 columns — with 8px gaps between each cell</span>
+pane.<span class="fn">setLayout</span>(<span class="kw">new</span> <span class="ty">GridLayout</span>(<span class="nm">3</span>, <span class="nm">2</span>, <span class="nm">8</span>, <span class="nm">8</span>));
+
+<span class="cm">// Components fill in left-to-right, row by row</span>
+pane.<span class="fn">add</span>(<span class="kw">new</span> <span class="ty">JLabel</span>(<span class="str">"Username:"</span>));
+pane.<span class="fn">add</span>(usernameField);
+pane.<span class="fn">add</span>(<span class="kw">new</span> <span class="ty">JLabel</span>(<span class="str">"Password:"</span>));
+pane.<span class="fn">add</span>(passwordField);
+pane.<span class="fn">add</span>(<span class="kw">new</span> <span class="ty">JLabel</span>(<span class="str">""</span>));  <span class="cm">// empty spacer cell</span>
+pane.<span class="fn">add</span>(loginBtn);</pre>
+  </div>
+
+  <div class="callout tip">
+    <div class="icon">💡</div>
+    <p><strong>Which layout should I use?</strong> For a simple login form, <code>GridLayout</code> looks the cleanest. For a screen with a title at the top, content in the middle, and a button at the bottom — use <code>BorderLayout</code>. For a quick test where you just want stuff on screen — <code>FlowLayout</code>.</p>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     SECTION 6 — BUTTON CLICKS
+════════════════════════════════════════════════ -->
+<div class="section fade-in">
+  <div class="section-eye">Section 06</div>
+  <h2>Making a button actually do something</h2>
+
+  <p>Right now your button looks great but clicking it does nothing. To fix that, you need to add an <strong>ActionListener</strong>. An ActionListener is a piece of code that Java runs whenever the button gets clicked.</p>
+
+  <p>Here's the full pattern. Read through it slowly — there are comments on every important line.</p>
+
+  <div class="code-block">
+    <div class="code-top">
+      <div class="code-filename">MyWindow.java — with a working button</div>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+<pre><span class="kw">import</span> javax.swing.*;
+<span class="kw">import</span> java.awt.*;
+<span class="kw">import</span> java.awt.event.*;   <span class="cm">// needed for ActionListener and ActionEvent</span>
+
+<span class="kw">public class</span> <span class="ty">MyWindow</span> {
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+
+        <span class="ty">JFrame</span> frame = <span class="kw">new</span> <span class="ty">JFrame</span>(<span class="str">"Hello App"</span>);
+        frame.<span class="fn">setSize</span>(<span class="nm">420</span>, <span class="nm">200</span>);
+        frame.<span class="fn">setDefaultCloseOperation</span>(<span class="ty">JFrame</span>.EXIT_ON_CLOSE);
+        frame.<span class="fn">setLocationRelativeTo</span>(<span class="kw">null</span>);
+
+        <span class="ty">Container</span> pane = frame.<span class="fn">getContentPane</span>();
+        pane.<span class="fn">setLayout</span>(<span class="kw">new</span> <span class="ty">FlowLayout</span>());
+
+        <span class="ty">JLabel</span>    label     = <span class="kw">new</span> <span class="ty">JLabel</span>(<span class="str">"Enter your name:"</span>);
+        <span class="ty">JTextField</span> nameField = <span class="kw">new</span> <span class="ty">JTextField</span>(<span class="nm">14</span>);
+        <span class="ty">JButton</span>   btn       = <span class="kw">new</span> <span class="ty">JButton</span>(<span class="str">"Say Hello"</span>);
+        <span class="ty">JLabel</span>    result    = <span class="kw">new</span> <span class="ty">JLabel</span>(<span class="str">""</span>);  <span class="cm">// starts empty</span>
+
+        <span class="cm">// --- This is the ActionListener ---
+        // The code inside actionPerformed() runs every time the button is clicked.</span>
+        btn.<span class="fn">addActionListener</span>(<span class="kw">new</span> <span class="ty">ActionListener</span>() {
+            <span class="kw">public void</span> <span class="fn">actionPerformed</span>(<span class="ty">ActionEvent</span> e) {
+
+                <span class="cm">// Read what the user typed</span>
+                <span class="ty">String</span> name = nameField.<span class="fn">getText</span>();
+
+                <span class="cm">// Update the result label</span>
+                result.<span class="fn">setText</span>(<span class="str">"Hello, "</span> + name + <span class="str">"!"</span>);
+            }
+        });
+
+        pane.<span class="fn">add</span>(label);
+        pane.<span class="fn">add</span>(nameField);
+        pane.<span class="fn">add</span>(btn);
+        pane.<span class="fn">add</span>(result);
+
+        frame.<span class="fn">setVisible</span>(<span class="kw">true</span>);
+    }
+}</pre>
+  </div>
+
+  <!-- Window mock showing result -->
+  <div class="window-mock">
+    <div class="window-titlebar">
+      <div class="win-dot r"></div>
+      <div class="win-dot y"></div>
+      <div class="win-dot g"></div>
+      <div class="win-title">Hello App</div>
+    </div>
+    <div class="window-body" style="flex-direction: row; flex-wrap: wrap; gap: 10px; align-items: center; padding: 22px 18px;">
+      <span class="win-label-text">Enter your name:</span>
+      <div class="win-field" style="width: 120px; color: #333;">Sarah</div>
+      <div class="win-btn primary">Say Hello</div>
+      <span class="win-label-text" style="color: #d6008c; font-weight: 500; width: 100%;">Hello, Sarah!</span>
+    </div>
+  </div>
+
+  <p>Here's what the flow looks like when the user presses the button:</p>
+
+  <div class="flow">
+    <div class="flow-item">
+      <div class="flow-dot">1</div>
+      <div class="flow-content">
+        <div class="flow-title">User types "Sarah" and clicks "Say Hello"</div>
+        <div class="flow-sub">Java detects the click and fires the ActionListener.</div>
+      </div>
+    </div>
+    <div class="flow-item">
+      <div class="flow-dot">2</div>
+      <div class="flow-content">
+        <div class="flow-title">actionPerformed() runs</div>
+        <div class="flow-sub"><code>nameField.getText()</code> grabs the text "Sarah" from the input box.</div>
+      </div>
+    </div>
+    <div class="flow-item">
+      <div class="flow-dot">3</div>
+      <div class="flow-content">
+        <div class="flow-title">The result label is updated</div>
+        <div class="flow-sub"><code>result.setText("Hello, Sarah!")</code> writes the message to the label.</div>
+      </div>
+    </div>
+    <div class="flow-item">
+      <div class="flow-dot end">✓</div>
+      <div class="flow-content">
+        <div class="flow-title">User sees "Hello, Sarah!" appear in the window</div>
+        <div class="flow-sub">All of this happens the instant they click. No refresh needed.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="icon">⚠️</div>
+    <p><strong>Don't forget the import.</strong> ActionListener lives in <code>java.awt.event.*</code> — not in <code>javax.swing</code>. If you get an error saying it can't find ActionListener, check your imports at the top.</p>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     SECTION 7 — STYLING
+════════════════════════════════════════════════ -->
+<div class="section fade-in">
+  <div class="section-eye">Section 07</div>
+  <h2>Making it look good — colours and fonts</h2>
+
+  <p>The default Java windows look very grey and very 1998. Let's change that. You can set background colours and fonts on almost every component.</p>
+
+  <div class="code-block">
+    <div class="code-top">
+      <div class="code-filename">Styling your components</div>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+<pre><span class="kw">import</span> javax.swing.*;
+<span class="kw">import</span> java.awt.*;
+
+<span class="ty">JFrame</span> frame = <span class="kw">new</span> <span class="ty">JFrame</span>(<span class="str">"Styled Window"</span>);
+frame.<span class="fn">setSize</span>(<span class="nm">450</span>, <span class="nm">300</span>);
+frame.<span class="fn">setDefaultCloseOperation</span>(<span class="ty">JFrame</span>.EXIT_ON_CLOSE);
+frame.<span class="fn">setLocationRelativeTo</span>(<span class="kw">null</span>);
+
+<span class="ty">Container</span> pane = frame.<span class="fn">getContentPane</span>();
+
+<span class="cm">// Set the background colour of the whole window</span>
+pane.<span class="fn">setBackground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">30</span>, <span class="nm">20</span>, <span class="nm">45</span>));
+pane.<span class="fn">setLayout</span>(<span class="kw">new</span> <span class="ty">FlowLayout</span>(<span class="ty">FlowLayout</span>.CENTER, <span class="nm">20</span>, <span class="nm">40</span>));
+
+<span class="cm">// A styled label</span>
+<span class="ty">JLabel</span> title = <span class="kw">new</span> <span class="ty">JLabel</span>(<span class="str">"Welcome Back"</span>);
+title.<span class="fn">setFont</span>(<span class="kw">new</span> <span class="ty">Font</span>(<span class="str">"SansSerif"</span>, <span class="ty">Font</span>.BOLD, <span class="nm">22</span>));
+title.<span class="fn">setForeground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">255</span>, <span class="nm">60</span>, <span class="nm">172</span>));  <span class="cm">// that pink colour</span>
+
+<span class="cm">// A styled button</span>
+<span class="ty">JButton</span> btn = <span class="kw">new</span> <span class="ty">JButton</span>(<span class="str">"Get Started"</span>);
+btn.<span class="fn">setBackground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">255</span>, <span class="nm">60</span>, <span class="nm">172</span>));
+btn.<span class="fn">setForeground</span>(<span class="ty">Color</span>.WHITE);
+btn.<span class="fn">setFont</span>(<span class="kw">new</span> <span class="ty">Font</span>(<span class="str">"SansSerif"</span>, <span class="ty">Font</span>.BOLD, <span class="nm">14</span>));
+btn.<span class="fn">setFocusPainted</span>(<span class="kw">false</span>);   <span class="cm">// removes the dotted focus border on click</span>
+btn.<span class="fn">setBorderPainted</span>(<span class="kw">false</span>);  <span class="cm">// cleaner look without the raised border</span>
+
+pane.<span class="fn">add</span>(title);
+pane.<span class="fn">add</span>(btn);
+frame.<span class="fn">setVisible</span>(<span class="kw">true</span>);</pre>
+  </div>
+
+  <!-- Styled window mock -->
+  <div class="window-mock">
+    <div class="window-titlebar">
+      <div class="win-dot r"></div>
+      <div class="win-dot y"></div>
+      <div class="win-dot g"></div>
+      <div class="win-title">Styled Window</div>
+    </div>
+    <div class="window-body" style="background: #1e142d; flex-direction: column; align-items: center; gap: 16px; padding: 32px 22px;">
+      <span style="font-size: 20px; font-weight: 700; color: #ff3cac; font-family: 'Syne', sans-serif;">Welcome Back</span>
+      <div class="win-btn primary" style="padding: 8px 28px; border-radius: 4px; font-size: 14px;">Get Started</div>
+    </div>
+  </div>
+
+  <p>Here's a quick reference for the styling methods you'll use most:</p>
+
+  <div class="breakdown">
+    <div class="breakdown-row">
+      <div class="breakdown-code">setBackground(Color)</div>
+      <div class="breakdown-desc">Sets the background colour of a component or the pane.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">setForeground(Color)</div>
+      <div class="breakdown-desc">Sets the text (foreground) colour.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">setFont(Font)</div>
+      <div class="breakdown-desc">Changes the font family, style (PLAIN / BOLD / ITALIC), and size.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">new Color(r, g, b)</div>
+      <div class="breakdown-desc">Create any colour using red, green, blue values from 0–255.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">Color.WHITE / Color.BLACK</div>
+      <div class="breakdown-desc">Java has built-in named colours you can use directly.</div>
+    </div>
+  </div>
+
+  <div class="callout note">
+    <div class="icon">📌</div>
+    <p><strong>On some systems, button colours don't show up.</strong> Windows often ignores <code>setBackground</code> on buttons unless you also call <code>setOpaque(true)</code> and <code>setBorderPainted(false)</code>. If the colour doesn't work, add those two lines.</p>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     SECTION 8 — PUTTING IT ALL TOGETHER
+════════════════════════════════════════════════ -->
+<div class="section fade-in">
+  <div class="section-eye">Section 08</div>
+  <h2>Putting it all together — a complete mini app</h2>
+
+  <p>Let's build one clean example that uses everything from this tutorial. A simple "Greeter" app with a name field, a button, and a styled result message. This is the kind of structure your JFrame assignments will follow.</p>
+
+  <div class="code-block">
+    <div class="code-top">
+      <div class="code-filename">GreeterApp.java — full example</div>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+<pre><span class="kw">import</span> javax.swing.*;
+<span class="kw">import</span> java.awt.*;
+<span class="kw">import</span> java.awt.event.*;
+
+<span class="kw">public class</span> <span class="ty">GreeterApp</span> {
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+
+        <span class="cm">// ── Create the frame ──────────────────────────</span>
+        <span class="ty">JFrame</span> frame = <span class="kw">new</span> <span class="ty">JFrame</span>(<span class="str">"Greeter"</span>);
+        frame.<span class="fn">setSize</span>(<span class="nm">420</span>, <span class="nm">240</span>);
+        frame.<span class="fn">setDefaultCloseOperation</span>(<span class="ty">JFrame</span>.EXIT_ON_CLOSE);
+        frame.<span class="fn">setLocationRelativeTo</span>(<span class="kw">null</span>);
+
+        <span class="cm">// ── Style the background ──────────────────────</span>
+        <span class="ty">Container</span> pane = frame.<span class="fn">getContentPane</span>();
+        pane.<span class="fn">setBackground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">20</span>, <span class="nm">16</span>, <span class="nm">26</span>));
+        pane.<span class="fn">setLayout</span>(<span class="kw">new</span> <span class="ty">GridLayout</span>(<span class="nm">4</span>, <span class="nm">1</span>, <span class="nm">0</span>, <span class="nm">10</span>));
+
+        <span class="cm">// ── Title label ───────────────────────────────</span>
+        <span class="ty">JLabel</span> title = <span class="kw">new</span> <span class="ty">JLabel</span>(<span class="str">"  What's your name?"</span>);
+        title.<span class="fn">setFont</span>(<span class="kw">new</span> <span class="ty">Font</span>(<span class="str">"SansSerif"</span>, <span class="ty">Font</span>.BOLD, <span class="nm">16</span>));
+        title.<span class="fn">setForeground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">240</span>, <span class="nm">232</span>, <span class="nm">248</span>));
+        title.<span class="fn">setOpaque</span>(<span class="kw">true</span>);
+        title.<span class="fn">setBackground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">20</span>, <span class="nm">16</span>, <span class="nm">26</span>));
+
+        <span class="cm">// ── Text field ────────────────────────────────</span>
+        <span class="ty">JTextField</span> nameField = <span class="kw">new</span> <span class="ty">JTextField</span>();
+        nameField.<span class="fn">setFont</span>(<span class="kw">new</span> <span class="ty">Font</span>(<span class="str">"SansSerif"</span>, <span class="ty">Font</span>.PLAIN, <span class="nm">14</span>));
+        nameField.<span class="fn">setBackground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">35</span>, <span class="nm">25</span>, <span class="nm">45</span>));
+        nameField.<span class="fn">setForeground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">240</span>, <span class="nm">232</span>, <span class="nm">248</span>));
+        nameField.<span class="fn">setCaretColor</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">255</span>, <span class="nm">60</span>, <span class="nm">172</span>));
+
+        <span class="cm">// ── Button ────────────────────────────────────</span>
+        <span class="ty">JButton</span> btn = <span class="kw">new</span> <span class="ty">JButton</span>(<span class="str">"Greet me!"</span>);
+        btn.<span class="fn">setFont</span>(<span class="kw">new</span> <span class="ty">Font</span>(<span class="str">"SansSerif"</span>, <span class="ty">Font</span>.BOLD, <span class="nm">14</span>));
+        btn.<span class="fn">setBackground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">255</span>, <span class="nm">60</span>, <span class="nm">172</span>));
+        btn.<span class="fn">setForeground</span>(<span class="ty">Color</span>.WHITE);
+        btn.<span class="fn">setFocusPainted</span>(<span class="kw">false</span>);
+        btn.<span class="fn">setBorderPainted</span>(<span class="kw">false</span>);
+        btn.<span class="fn">setOpaque</span>(<span class="kw">true</span>);
+
+        <span class="cm">// ── Result label ──────────────────────────────</span>
+        <span class="ty">JLabel</span> result = <span class="kw">new</span> <span class="ty">JLabel</span>(<span class="str">"  "</span>);
+        result.<span class="fn">setFont</span>(<span class="kw">new</span> <span class="ty">Font</span>(<span class="str">"SansSerif"</span>, <span class="ty">Font</span>.PLAIN, <span class="nm">14</span>));
+        result.<span class="fn">setForeground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">255</span>, <span class="nm">121</span>, <span class="nm">198</span>));
+        result.<span class="fn">setOpaque</span>(<span class="kw">true</span>);
+        result.<span class="fn">setBackground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">20</span>, <span class="nm">16</span>, <span class="nm">26</span>));
+
+        <span class="cm">// ── Button click listener ─────────────────────</span>
+        btn.<span class="fn">addActionListener</span>(<span class="kw">new</span> <span class="ty">ActionListener</span>() {
+            <span class="kw">public void</span> <span class="fn">actionPerformed</span>(<span class="ty">ActionEvent</span> e) {
+                <span class="ty">String</span> name = nameField.<span class="fn">getText</span>().<span class="fn">trim</span>();
+
+                <span class="kw">if</span> (name.<span class="fn">isEmpty</span>()) {
+                    result.<span class="fn">setText</span>(<span class="str">"  Please type your name first!"</span>);
+                } <span class="kw">else</span> {
+                    result.<span class="fn">setText</span>(<span class="str">"  Hey "</span> + name + <span class="str">"! Great to see you 👋"</span>);
+                }
+            }
+        });
+
+        <span class="cm">// ── Add everything and show ───────────────────</span>
+        pane.<span class="fn">add</span>(title);
+        pane.<span class="fn">add</span>(nameField);
+        pane.<span class="fn">add</span>(btn);
+        pane.<span class="fn">add</span>(result);
+
+        frame.<span class="fn">setVisible</span>(<span class="kw">true</span>);
+    }
+}</pre>
+  </div>
+
+  <!-- Final styled mock -->
+  <div class="window-mock" style="max-width: 420px;">
+    <div class="window-titlebar">
+      <div class="win-dot r"></div>
+      <div class="win-dot y"></div>
+      <div class="win-dot g"></div>
+      <div class="win-title">Greeter</div>
+    </div>
+    <div class="window-body" style="background: #14101a; flex-direction: column; gap: 8px; padding: 16px 0;">
+      <div style="padding: 8px 16px; color: #f0e8f8; font-size: 14px; font-weight: 600; font-family: 'DM Sans', sans-serif;">What's your name?</div>
+      <div class="win-field" style="margin: 0 0; background: #231929; border: 1px solid #3a2045; color: #f0e8f8; height: 32px; border-radius: 0; font-size: 13px; padding: 0 12px;">Jamie</div>
+      <div class="win-btn primary" style="border-radius: 0; text-align: center; padding: 8px; font-size: 14px; margin: 0;">Greet me!</div>
+      <div style="padding: 8px 16px; color: #ff79c6; font-size: 14px; font-family: 'DM Sans', sans-serif;">Hey Jamie! Great to see you 👋</div>
+    </div>
+  </div>
+
+  <div class="callout good">
+    <div class="icon">✅</div>
+    <p>Notice the <code>.trim()</code> on the text field. That strips any accidental spaces the user might have typed at the start or end. It's a small thing that prevents a lot of confusing bugs.</p>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     SECTION 9 — QUICK REFERENCE
+════════════════════════════════════════════════ -->
+<div class="section fade-in">
+  <div class="section-eye">Section 09</div>
+  <h2>Quick reference — every method you need</h2>
+
+  <p>Here's a cheat sheet of all the important JFrame methods in one place. Bookmark this section.</p>
+
+  <div class="breakdown">
+    <div class="breakdown-row">
+      <div class="breakdown-code">new JFrame("Title")</div>
+      <div class="breakdown-desc">Create a new window with a title bar.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">setSize(w, h)</div>
+      <div class="breakdown-desc">Set the window size in pixels.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">setTitle("new title")</div>
+      <div class="breakdown-desc">Change the title bar text after creation.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">setVisible(true/false)</div>
+      <div class="breakdown-desc">Show or hide the window.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">setLocationRelativeTo(null)</div>
+      <div class="breakdown-desc">Centre the window on the screen.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">setDefaultCloseOperation</div>
+      <div class="breakdown-desc">Control what happens when ✕ is clicked. Use EXIT_ON_CLOSE.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">setResizable(false)</div>
+      <div class="breakdown-desc">Prevent the user from resizing the window by dragging its edges.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">dispose()</div>
+      <div class="breakdown-desc">Close and destroy a window from code — useful for switching screens.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">getContentPane()</div>
+      <div class="breakdown-desc">Get the pane inside the frame where you add components.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">getText()</div>
+      <div class="breakdown-desc">Read whatever the user typed into a JTextField.</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-code">setText("...")</div>
+      <div class="breakdown-desc">Set or update the text on a JLabel or JTextField.</div>
+    </div>
+  </div>
+
+
+  <!-- ── PRACTICE ACTIVITY ── -->
+  <div class="activity-wrap">
+    <div class="activity-badge">🎯 Practice</div>
+    <h3>Try it yourself — build a tiny calculator</h3>
+    <p>Apply everything from this tutorial. Here's your challenge:</p>
+
+    <div class="scenario">
+      <p><strong>Build a simple adder app.</strong> The window should have:</p>
+      <ul class="checklist" style="margin-top: 8px;">
+        <li>Two text fields where the user types two numbers</li>
+        <li>A "+" button in the middle</li>
+        <li>A label that shows the result below</li>
+        <li>The window should be centred, 400×200 pixels</li>
+        <li><strong>Bonus:</strong> Make the background dark and the result text pink</li>
+      </ul>
+    </div>
+
+    <div class="reveal-wrap">
+      <button class="reveal-btn" onclick="this.parentElement.nextElementSibling.classList.toggle('open'); this.textContent = this.textContent.includes('Show') ? '▲ Hide solution' : '▼ Show solution'">
+        ▼ Show solution
+      </button>
+    </div>
+
+    <div class="reveal-content">
+      <div class="code-block" style="margin-top: 0;">
+        <div class="code-top">
+          <div class="code-filename">AdderApp.java — solution</div>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+<pre><span class="kw">import</span> javax.swing.*;
+<span class="kw">import</span> java.awt.*;
+<span class="kw">import</span> java.awt.event.*;
+
+<span class="kw">public class</span> <span class="ty">AdderApp</span> {
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+
+        <span class="ty">JFrame</span> frame = <span class="kw">new</span> <span class="ty">JFrame</span>(<span class="str">"Quick Adder"</span>);
+        frame.<span class="fn">setSize</span>(<span class="nm">400</span>, <span class="nm">200</span>);
+        frame.<span class="fn">setDefaultCloseOperation</span>(<span class="ty">JFrame</span>.EXIT_ON_CLOSE);
+        frame.<span class="fn">setLocationRelativeTo</span>(<span class="kw">null</span>);
+        frame.<span class="fn">setResizable</span>(<span class="kw">false</span>);
+
+        <span class="ty">Container</span> pane = frame.<span class="fn">getContentPane</span>();
+        pane.<span class="fn">setBackground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">20</span>, <span class="nm">16</span>, <span class="nm">26</span>));
+        pane.<span class="fn">setLayout</span>(<span class="kw">new</span> <span class="ty">GridLayout</span>(<span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">10</span>, <span class="nm">10</span>));
+
+        <span class="ty">JTextField</span> num1 = <span class="kw">new</span> <span class="ty">JTextField</span>();
+        <span class="ty">JButton</span>    add  = <span class="kw">new</span> <span class="ty">JButton</span>(<span class="str">"+"</span>);
+        <span class="ty">JTextField</span> num2 = <span class="kw">new</span> <span class="ty">JTextField</span>();
+        <span class="ty">JLabel</span>     lbl1 = <span class="kw">new</span> <span class="ty">JLabel</span>(<span class="str">"  Number 1"</span>);
+        <span class="ty">JLabel</span>     equals = <span class="kw">new</span> <span class="ty">JLabel</span>(<span class="str">"  ="</span>);
+        <span class="ty">JLabel</span>     result = <span class="kw">new</span> <span class="ty">JLabel</span>(<span class="str">"  0"</span>);
+
+        <span class="cm">// Style all the labels</span>
+        <span class="kw">for</span> (<span class="ty">JLabel</span> l : <span class="kw">new</span> <span class="ty">JLabel</span>[]{lbl1, equals, result}) {
+            l.<span class="fn">setForeground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">255</span>, <span class="nm">121</span>, <span class="nm">198</span>));
+            l.<span class="fn">setOpaque</span>(<span class="kw">true</span>);
+            l.<span class="fn">setBackground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">20</span>, <span class="nm">16</span>, <span class="nm">26</span>));
+            l.<span class="fn">setFont</span>(<span class="kw">new</span> <span class="ty">Font</span>(<span class="str">"SansSerif"</span>, <span class="ty">Font</span>.BOLD, <span class="nm">16</span>));
+        }
+
+        add.<span class="fn">setBackground</span>(<span class="kw">new</span> <span class="ty">Color</span>(<span class="nm">255</span>, <span class="nm">60</span>, <span class="nm">172</span>));
+        add.<span class="fn">setForeground</span>(<span class="ty">Color</span>.WHITE);
+        add.<span class="fn">setFont</span>(<span class="kw">new</span> <span class="ty">Font</span>(<span class="str">"SansSerif"</span>, <span class="ty">Font</span>.BOLD, <span class="nm">18</span>));
+        add.<span class="fn">setFocusPainted</span>(<span class="kw">false</span>);
+        add.<span class="fn">setBorderPainted</span>(<span class="kw">false</span>);
+        add.<span class="fn">setOpaque</span>(<span class="kw">true</span>);
+
+        add.<span class="fn">addActionListener</span>(<span class="kw">new</span> <span class="ty">ActionListener</span>() {
+            <span class="kw">public void</span> <span class="fn">actionPerformed</span>(<span class="ty">ActionEvent</span> e) {
+                <span class="kw">try</span> {
+                    <span class="kw">double</span> a = <span class="ty">Double</span>.<span class="fn">parseDouble</span>(num1.<span class="fn">getText</span>().<span class="fn">trim</span>());
+                    <span class="kw">double</span> b = <span class="ty">Double</span>.<span class="fn">parseDouble</span>(num2.<span class="fn">getText</span>().<span class="fn">trim</span>());
+                    result.<span class="fn">setText</span>(<span class="str">"  = "</span> + (a + b));
+                } <span class="kw">catch</span> (<span class="ty">NumberFormatException</span> ex) {
+                    result.<span class="fn">setText</span>(<span class="str">"  Numbers only!"</span>);
+                }
+            }
+        });
+
+        pane.<span class="fn">add</span>(num1);
+        pane.<span class="fn">add</span>(add);
+        pane.<span class="fn">add</span>(num2);
+        pane.<span class="fn">add</span>(lbl1);
+        pane.<span class="fn">add</span>(equals);
+        pane.<span class="fn">add</span>(result);
+
+        frame.<span class="fn">setVisible</span>(<span class="kw">true</span>);
+    }
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <p style="margin-top: 44px;">You now know everything you need to start building real Java GUI applications. Windows, components, layouts, click events, and styling — it's all here. The next step is putting this into practice with multiple screens talking to each other, which is exactly what the Login &amp; Register tutorial covers. 🎀</p>
+
+</div>
+</div><!-- /container -->
+
+<footer>JAVA · JFRAME · SWING BASICS — COMPLETE BEGINNER GUIDE</footer>
+
+<script>
+  /* ── Progress bar ── */
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const total = document.body.scrollHeight - window.innerHeight;
+    const pct = total > 0 ? scrolled / total : 0;
+    document.getElementById('progressBar').style.transform = `scaleX(${pct})`;
+  });
+
+  /* ── Scroll fade-in ── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  /* ── Copy code ── */
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  /* ── Light / Dark toggle ── */
+  function toggleTheme() {
+    const isLight = document.documentElement.classList.toggle('light');
+    document.getElementById('toggleIcon').textContent = isLight ? '🌙' : '☀️';
+    document.getElementById('toggleLabel').textContent = isLight ? 'Dark mode' : 'Light mode';
+  }
+</script>
+</body>
+</html>
